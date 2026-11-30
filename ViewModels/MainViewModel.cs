@@ -306,20 +306,81 @@ namespace R6Tools.ViewModels
 			_ = TestAllPingAsync();
 		}
 
+		private static readonly Dictionary<string, string> LegacyServerCodeMap =
+			new(StringComparer.OrdinalIgnoreCase)
+		{
+			{ "playfab/koreacentral", "gamelift/ap-northeast-2" },
+			{ "playfab/japaneast", "gamelift/ap-northeast-1" },
+			{ "playfab/japanwest", "gamelift/ap-northeast-1" },
+			{ "gamelift/ap-northeast-3", "gamelift/ap-northeast-2" },
+			{ "playfab/eastasia", "gamelift/ap-east-1" },
+			{ "playfab/southeastasia", "gamelift/ap-southeast-1" },
+			{ "playfab/australiaeast", "gamelift/ap-southeast-2" },
+			{ "playfab/australiasoutheast", "gamelift/ap-southeast-2" },
+			{ "playfab/westus", "gamelift/us-west-1" },
+			{ "playfab/centralus", "gamelift/us-east-2" },
+			{ "playfab/eastus", "gamelift/us-east-1" },
+			{ "playfab/westeurope", "gamelift/eu-west-1" },
+			{ "playfab/northeurope", "gamelift/eu-north-1" },
+			{ "playfab/brazilsouth", "gamelift/sa-east-1" },
+			{ "기본값(자동)", "default" }
+		};
+
+		private static readonly (string Name, string Code, string TestIp)[] ServerDefinitions =
+		{
+			("기본값 (자동 접속)", "default", ""),
+			("한국 · 북동아시아 2 (gamelift/ap-northeast-2)", "gamelift/ap-northeast-2",
+				"gamelift.ap-northeast-2.amazonaws.com"),
+			("일본 동부 · 북동아시아 1 (gamelift/ap-northeast-1)", "gamelift/ap-northeast-1",
+				"gamelift.ap-northeast-1.amazonaws.com"),
+			("동아시아 · 홍콩 (gamelift/ap-east-1)", "gamelift/ap-east-1",
+				"ec2.ap-east-1.amazonaws.com"),
+			("동남아시아 · 싱가포르 (gamelift/ap-southeast-1)", "gamelift/ap-southeast-1",
+				"gamelift.ap-southeast-1.amazonaws.com"),
+			("남아시아 · 인도 (gamelift/ap-south-1)", "gamelift/ap-south-1",
+				"gamelift.ap-south-1.amazonaws.com"),
+			("호주 동부 · 시드니 (gamelift/ap-southeast-2)", "gamelift/ap-southeast-2",
+				"gamelift.ap-southeast-2.amazonaws.com"),
+			("미국 서부 1 · 캘리포니아 (gamelift/us-west-1)", "gamelift/us-west-1",
+				"gamelift.us-west-1.amazonaws.com"),
+			("미국 서부 2 · 오리건 (gamelift/us-west-2)", "gamelift/us-west-2",
+				"gamelift.us-west-2.amazonaws.com"),
+			("미국 동부 1 · 버지니아 (gamelift/us-east-1)", "gamelift/us-east-1",
+				"gamelift.us-east-1.amazonaws.com"),
+			("미국 동부 2 · 오하이오 (gamelift/us-east-2)", "gamelift/us-east-2",
+				"gamelift.us-east-2.amazonaws.com"),
+			("캐나다 중부 (gamelift/ca-central-1)", "gamelift/ca-central-1",
+				"gamelift.ca-central-1.amazonaws.com"),
+			("서유럽 1 · 아일랜드 (gamelift/eu-west-1)", "gamelift/eu-west-1",
+				"gamelift.eu-west-1.amazonaws.com"),
+			("서유럽 2 · 런던 (gamelift/eu-west-2)", "gamelift/eu-west-2",
+				"gamelift.eu-west-2.amazonaws.com"),
+			("서유럽 3 · 파리 (gamelift/eu-west-3)", "gamelift/eu-west-3",
+				"ec2.eu-west-3.amazonaws.com"),
+			("중부 유럽 · 프랑크푸르트 (gamelift/eu-central-1)", "gamelift/eu-central-1",
+				"gamelift.eu-central-1.amazonaws.com"),
+			("북유럽 · 스톡홀름 (gamelift/eu-north-1)", "gamelift/eu-north-1",
+				"ec2.eu-north-1.amazonaws.com"),
+			("남유럽 · 밀라노 (gamelift/eu-south-1)", "gamelift/eu-south-1",
+				"ec2.eu-south-1.amazonaws.com"),
+			("남미 동부 · 상파울루 (gamelift/sa-east-1)", "gamelift/sa-east-1",
+				"gamelift.sa-east-1.amazonaws.com"),
+			("남아프리카 · 케이프타운 (gamelift/af-south-1)", "gamelift/af-south-1",
+				"ec2.af-south-1.amazonaws.com")
+		};
+
 		private void InitializeServers()
 		{
 			ServerList.Clear();
-			ServerList.Add(new DataCenterInfo { Name = "기본값 (자동 접속)", Code = "default", TestIp = "" });
-			ServerList.Add(new DataCenterInfo { Name = "일본 서부 (playfab/japanwest)", Code = "playfab/japanwest", TestIp = "ec2.ap-northeast-1.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "동남아시아 (playfab/southeastasia)", Code = "playfab/southeastasia", TestIp = "ec2.ap-southeast-1.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "동아시아 (playfab/eastasia)", Code = "playfab/eastasia", TestIp = "ec2.ap-east-1.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "미국 서부 (playfab/westus)", Code = "playfab/westus", TestIp = "ec2.us-west-2.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "미국 중부 (playfab/centralus)", Code = "playfab/centralus", TestIp = "ec2.us-east-2.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "미국 동부 (playfab/eastus)", Code = "playfab/eastus", TestIp = "ec2.us-east-1.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "서유럽 (playfab/westeurope)", Code = "playfab/westeurope", TestIp = "ec2.eu-west-1.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "북유럽 (playfab/northeurope)", Code = "playfab/northeurope", TestIp = "ec2.eu-north-1.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "호주 동남부 (playfab/australiasoutheast)", Code = "playfab/australiasoutheast", TestIp = "ec2.ap-southeast-2.amazonaws.com" });
-			ServerList.Add(new DataCenterInfo { Name = "브라질 남부 (playfab/brazilsouth)", Code = "playfab/brazilsouth", TestIp = "ec2.sa-east-1.amazonaws.com" });
+			foreach (var (name, code, testIp) in ServerDefinitions)
+			{
+				ServerList.Add(new DataCenterInfo
+				{
+					Name = name,
+					Code = code,
+					TestIp = testIp
+				});
+			}
 
 			SelectedServer = ServerList.First();
 		}
@@ -354,11 +415,16 @@ namespace R6Tools.ViewModels
 			try
 			{
 				string currentServerCode = _iniParser.GetCurrentServer(account.IniFilePath);
-				var matchedServer = ServerList.FirstOrDefault(s => s.Code.Equals(currentServerCode, StringComparison.OrdinalIgnoreCase));
-				if (matchedServer != null)
+				var matchedServer = ServerList.FirstOrDefault(
+					s => s.Code.Equals(currentServerCode, StringComparison.OrdinalIgnoreCase));
+				if (matchedServer == null &&
+					LegacyServerCodeMap.TryGetValue(currentServerCode, out string? mappedCode))
 				{
-					SelectedServer = matchedServer;
+					matchedServer = ServerList.FirstOrDefault(
+						s => s.Code.Equals(mappedCode, StringComparison.OrdinalIgnoreCase));
 				}
+
+				SelectedServer = matchedServer ?? ServerList.First();
 
 				var mult = _iniParser.GetMultiplierSettings(account.IniFilePath);
 				CurrentYawSensitivity = mult.MouseYawSensitivity;
@@ -1240,7 +1306,7 @@ namespace R6Tools.ViewModels
 			var tasks = ServerList.Where(s => !string.IsNullOrEmpty(s.TestIp)).Select(async s =>
 			{
 				s.PingText = "측정 중...";
-				int ping = await Task.Run(() => _pingService.TestPingAsync(s.TestIp));
+				int ping = await _pingService.TestPingAsync(s.TestIp);
 				s.PingText = ping >= 0 ? $"{ping} ms" : "응답 없음";
 			}).ToList();
 
