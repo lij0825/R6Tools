@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: '배포할 버전 태그 (예: v1.0.2)'
+        description: '배포할 버전 태그 (예: v1.0.3)'
         required: true
-        default: 'v1.0.2'
+        default: 'v1.0.3'
 
 permissions:
   contents: write
@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
@@ -32,11 +34,25 @@ jobs:
       - name: Compress to Fixed Name ZIP
         run: Compress-Archive -Path ./publish/R6Tools.exe -DestinationPath ./R6Tools-win-x64.zip
 
+      - name: Extract Release Notes
+        id: release_notes
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.inputs.tag_name || github.ref_name }}"
+          $notes = (git tag -l --format="%(contents)" $tag | Out-String).Trim()
+          if (-not [string]::IsNullOrWhiteSpace($notes)) {
+            [System.IO.File]::WriteAllText("./release_notes.md", $notes + "`n")
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "body_path=./release_notes.md"
+          } else {
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "body_path="
+          }
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
           name: R6 Tools ${{ github.event.inputs.tag_name || github.ref_name }}
+          body_path: ${{ steps.release_notes.outputs.body_path }}
           files: |
             ./R6Tools-win-x64.zip
           generate_release_notes: true
