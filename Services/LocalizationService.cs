@@ -20,13 +20,12 @@ namespace R6Tools.Services
 			{ "Str_Refresh", "새로고침" },
 			{ "Str_LanguageToggle", "EN" },
 			{ "Str_HeroTitle", "필요한 설정을 한곳에서 편하게 바꿔요" },
-			{ "Str_HeroSubtitle", "서버 변경, 감도 멀티플라이어, 동기화, 리플레이 보관 및 캐시 정리" },
+			{ "Str_HeroSubtitle", "서버 변경, 감도 멀티플라이어, 동기화 및 캐시 정리" },
 
 			// Tabs
 			{ "Str_TabServer", "서버" },
 			{ "Str_TabSens", "멀티플라이어" },
 			{ "Str_TabSync", "동기화" },
-			{ "Str_TabReplay", "리플레이" },
 			{ "Str_TabCache", "캐시 정리" },
 
 			// Common Account Card
@@ -78,21 +77,7 @@ namespace R6Tools.Services
 			{ "Str_DeletePreset", "프리셋 삭제" },
 			{ "Str_ImportPreset", "외부 프리셋 파일(.json / .ini) 불러오기" },
 
-			// Tab 3: Replays
-			{ "Str_ReplayGuideTitle", "매치 리플레이 영구 보관이 왜 필요한가요?" },
-			{ "Str_SafeArchive", "안심 보관" },
-			{ "Str_ReplayGuideDesc", "시즈는 최근 12경기만 임시 저장하며, 새 경기를 치르거나 시즌 대규모 패치 시 이전 리플레이가 자동 삭제됩니다. 명장면을 영구 보관소로 백업해두면 삭제 걱정 없이 언제든 다시 볼 수 있어요." },
-			{ "Str_ReplayCardTitle", "매치 리플레이 영구 보관소" },
-			{ "Str_ReplayCardDesc", "인게임 최근 경기 리플레이를 영구 보관소로 복사하거나 게임으로 되돌려요." },
-			{ "Str_InGameFolder", "인게임 폴더" },
-			{ "Str_ArchiveFolder", "영구 보관함" },
-			{ "Str_RecentInGameReplays", "인게임 저장된 최근 경기:" },
-			{ "Str_BackupReplay", "선택 리플레이 영구 보관소로 백업" },
-			{ "Str_ArchivedReplays", "영구 보관소에 저장된 리플레이:" },
-			{ "Str_RestoreReplay", "선택 리플레이 게임으로 복원" },
-			{ "Str_DeleteArchivedReplay", "보관함에서 삭제" },
-
-			// Tab 4: Cache
+			// Tab 3: Cache
 			{ "Str_CacheCardTitle", "DirectX 셰이더 및 런처 캐시 정리" },
 			{ "Str_CacheCardDesc", "스터터링(프레임 드랍) 및 클라우드 동기화 오류를 해결해요." },
 			{ "Str_RescanCache", "🔄 캐시 다시 스캔" },
@@ -105,7 +90,6 @@ namespace R6Tools.Services
 			{ "Str_CtaServer", "서버 변경하기" },
 			{ "Str_CtaSens", "멀티플라이어 설정 저장" },
 			{ "Str_CtaSync", "기준 계정 설정 동기화하기" },
-			{ "Str_CtaReplay", "선택 리플레이 영구 보관소로 백업" },
 			{ "Str_CtaCache", "선택한 캐시 파일 안전 삭제" },
 		};
 
@@ -115,13 +99,12 @@ namespace R6Tools.Services
 			{ "Str_Refresh", "Refresh" },
 			{ "Str_LanguageToggle", "KO" },
 			{ "Str_HeroTitle", "Manage all your settings in one place" },
-			{ "Str_HeroSubtitle", "Server changer, sensitivity multiplier, sync, replays & cache cleaner" },
+			{ "Str_HeroSubtitle", "Server changer, sensitivity multiplier, sync & cache cleaner" },
 
 			// Tabs
 			{ "Str_TabServer", "Server" },
 			{ "Str_TabSens", "Multiplier" },
 			{ "Str_TabSync", "Sync" },
-			{ "Str_TabReplay", "Replays" },
 			{ "Str_TabCache", "Clean Cache" },
 
 			// Common Account Card
@@ -173,21 +156,7 @@ namespace R6Tools.Services
 			{ "Str_DeletePreset", "Delete" },
 			{ "Str_ImportPreset", "Import External Preset (.json / .ini)" },
 
-			// Tab 3: Replays
-			{ "Str_ReplayGuideTitle", "Why Archive Match Replays?" },
-			{ "Str_SafeArchive", "Safe Storage" },
-			{ "Str_ReplayGuideDesc", "Rainbow Six Siege only keeps the last 12 match replays locally. New matches or major season patches permanently delete older files. Archiving ensures your clutch moments are preserved forever." },
-			{ "Str_ReplayCardTitle", "Match Replay Permanent Archive" },
-			{ "Str_ReplayCardDesc", "Backup in-game replays to safe archive or restore back to the game." },
-			{ "Str_InGameFolder", "Game Folder" },
-			{ "Str_ArchiveFolder", "Archive Folder" },
-			{ "Str_RecentInGameReplays", "Recent In-Game Replays:" },
-			{ "Str_BackupReplay", "Backup Selected Replay to Archive" },
-			{ "Str_ArchivedReplays", "Archived Replays:" },
-			{ "Str_RestoreReplay", "Restore Selected Replay to Game" },
-			{ "Str_DeleteArchivedReplay", "Delete from Archive" },
-
-			// Tab 4: Cache
+			// Tab 3: Cache
 			{ "Str_CacheCardTitle", "DirectX Shaders & Launcher Cache Cleaner" },
 			{ "Str_CacheCardDesc", "Fix in-game micro-stuttering and cloud sync loading hangs." },
 			{ "Str_RescanCache", "🔄 Rescan Cache" },
@@ -200,7 +169,6 @@ namespace R6Tools.Services
 			{ "Str_CtaServer", "Apply Server Change" },
 			{ "Str_CtaSens", "Save Multiplier Settings" },
 			{ "Str_CtaSync", "Sync Active Account Settings" },
-			{ "Str_CtaReplay", "Backup Replay to Archive" },
 			{ "Str_CtaCache", "Clean Selected Cache Files" },
 		};
 

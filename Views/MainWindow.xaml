@@ -384,7 +384,7 @@
 			</ui:TitleBar.Header>
 		</ui:TitleBar>
 
-		<!-- 2. Header & TDS Segmented Control (5-Tab Switcher) -->
+		<!-- 2. Header & TDS Segmented Control (4-Tab Switcher) -->
 		<StackPanel Grid.Row="1" Margin="16,6,16,10">
 			<!-- Hero Title -->
 			<TextBlock Text="{DynamicResource Str_HeroTitle}" 
@@ -404,7 +404,6 @@
 					Height="44">
 				<Grid>
 					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*" />
 						<ColumnDefinition Width="*" />
 						<ColumnDefinition Width="*" />
 						<ColumnDefinition Width="*" />
@@ -438,22 +437,13 @@
 								 CommandParameter="2"
 								 Style="{StaticResource TossSegmentedTabStyle}" />
 
-					<!-- Tab 3: 리플레이 -->
+					<!-- Tab 3: 캐시 정리 -->
 					<RadioButton Grid.Column="3" 
-								 GroupName="TdsTabs"
-								 Content="{DynamicResource Str_TabReplay}"
-								 IsChecked="{Binding IsReplayTab, Mode=TwoWay}"
-								 Command="{Binding SelectTabCommand}" 
-								 CommandParameter="3"
-								 Style="{StaticResource TossSegmentedTabStyle}" />
-
-					<!-- Tab 4: 캐시 정리 -->
-					<RadioButton Grid.Column="4" 
 								 GroupName="TdsTabs"
 								 Content="{DynamicResource Str_TabCache}"
 								 IsChecked="{Binding IsCacheTab, Mode=TwoWay}"
 								 Command="{Binding SelectTabCommand}" 
-								 CommandParameter="4"
+								 CommandParameter="3"
 								 Style="{StaticResource TossSegmentedTabStyle}" />
 				</Grid>
 			</Border>
@@ -824,73 +814,7 @@
 
 				</StackPanel>
 
-				<!-- ================= TAB 3: 리플레이 보관소 섹션 ================= -->
-				<StackPanel Visibility="{Binding IsReplayTab, Converter={StaticResource BooleanToVisibilityConverter}}">
-
-					<!-- 컴팩트 리플레이 안내 가이드 -->
-					<Border Background="{DynamicResource TossBlueWeakBrush}" BorderBrush="{DynamicResource TossBlueBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,12">
-						<StackPanel>
-							<Grid Margin="0,0,0,4">
-								<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-									<TextBlock Text="🎬" FontSize="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-									<TextBlock Text="{DynamicResource Str_ReplayGuideTitle}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TossBlueBrush}" VerticalAlignment="Center" />
-								</StackPanel>
-								<Border Background="{DynamicResource TossWhiteBrush}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
-									<TextBlock Text="{DynamicResource Str_SafeArchive}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TossBlueBrush}" />
-								</Border>
-							</Grid>
-							<TextBlock Text="{DynamicResource Str_ReplayGuideDesc}" 
-									   FontSize="12" Foreground="{DynamicResource TossGrey800Brush}" TextWrapping="Wrap" LineHeight="17" />
-						</StackPanel>
-					</Border>
-
-					<!-- 리플레이 조작 카드 -->
-					<Border Style="{StaticResource TossCardBorder}">
-						<StackPanel>
-							<TextBlock Text="{DynamicResource Str_ReplayCardTitle}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource TossGrey900Brush}" Margin="0,0,0,2" />
-							<TextBlock Text="{DynamicResource Str_ReplayCardDesc}" FontSize="12" Foreground="{DynamicResource TossGrey500Brush}" Margin="0,0,0,10" />
-
-							<!-- 경로 및 탐색기 바로가기 -->
-							<Grid Margin="0,0,0,10">
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="*" />
-									<ColumnDefinition Width="6" />
-									<ColumnDefinition Width="Auto" />
-									<ColumnDefinition Width="6" />
-									<ColumnDefinition Width="Auto" />
-								</Grid.ColumnDefinitions>
-								<TextBox Grid.Column="0" Text="{Binding MatchReplayPath, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TossInputStyle}" Height="34" FontSize="11" HorizontalContentAlignment="Left" />
-								<Button Grid.Column="2" Content="{DynamicResource Str_InGameFolder}" Command="{Binding OpenMatchReplayFolderCommand}" Style="{StaticResource TossSmallButtonStyle}" Height="34" />
-								<Button Grid.Column="4" Content="{DynamicResource Str_ArchiveFolder}" Command="{Binding OpenArchiveFolderCommand}" Style="{StaticResource TossSmallButtonStyle}" Height="34" />
-							</Grid>
-
-							<!-- 1. 게임 내 활성 리플레이 목록 & 백업 -->
-							<TextBlock Text="{DynamicResource Str_RecentInGameReplays}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TossGrey800Brush}" Margin="0,0,0,4" />
-							<ComboBox ItemsSource="{Binding ActiveReplays}" SelectedItem="{Binding SelectedActiveReplay}" DisplayMemberPath="DisplayTitle" HorizontalAlignment="Stretch" Height="38" Margin="0,0,0,6" />
-							<Button Content="{DynamicResource Str_BackupReplay}" Command="{Binding BackupSelectedReplayCommand}" Style="{StaticResource TossSecondaryButtonStyle}" Height="38" Margin="0,0,0,12" HorizontalAlignment="Stretch" />
-
-							<!-- 구분선 -->
-							<Border Height="1" Background="{DynamicResource TossGrey200Brush}" Margin="0,0,0,12" />
-
-							<!-- 2. 영구 보관소 리플레이 목록 & 복원/삭제 -->
-							<TextBlock Text="{DynamicResource Str_ArchivedReplays}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TossGrey800Brush}" Margin="0,0,0,4" />
-							<ComboBox ItemsSource="{Binding ArchivedReplays}" SelectedItem="{Binding SelectedArchivedReplay}" DisplayMemberPath="DisplayTitle" HorizontalAlignment="Stretch" Height="38" Margin="0,0,0,6" />
-
-							<Grid>
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="*" />
-									<ColumnDefinition Width="6" />
-									<ColumnDefinition Width="Auto" />
-								</Grid.ColumnDefinitions>
-								<Button Grid.Column="0" Content="{DynamicResource Str_RestoreReplay}" Command="{Binding RestoreSelectedReplayCommand}" Style="{StaticResource TossSecondaryButtonStyle}" Height="38" />
-								<Button Grid.Column="2" Content="{DynamicResource Str_DeleteArchivedReplay}" Command="{Binding DeleteSelectedArchivedReplayCommand}" Style="{StaticResource TossSmallButtonStyle}" Height="38" Padding="14,0" />
-							</Grid>
-						</StackPanel>
-					</Border>
-
-				</StackPanel>
-
-				<!-- ================= TAB 4: 캐시 정리 섹션 (단 1개 통합 카드) ================= -->
+				<!-- ================= TAB 3: 캐시 정리 섹션 (단 1개 통합 카드) ================= -->
 				<StackPanel Visibility="{Binding IsCacheTab, Converter={StaticResource BooleanToVisibilityConverter}}">
 
 					<Border Style="{StaticResource TossCardBorder}">

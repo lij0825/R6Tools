@@ -20,7 +20,6 @@ namespace R6Tools.ViewModels
 		private readonly ProcessMonitorService _processMonitor;
 		private readonly PingService _pingService;
 		private readonly AccountAliasService _aliasService;
-		private readonly ReplayManagerService _replayService;
 		private readonly CacheCleanerService _cacheCleanerService;
 		private readonly LocalizationService _loc = LocalizationService.Instance;
 		private readonly ThemeService _theme = ThemeService.Instance;
@@ -97,9 +96,6 @@ namespace R6Tools.ViewModels
 		private bool isBackupTab = false;
 
 		[ObservableProperty]
-		private bool isReplayTab = false;
-
-		[ObservableProperty]
 		private bool isCacheTab = false;
 
 		[ObservableProperty]
@@ -159,21 +155,6 @@ namespace R6Tools.ViewModels
 		private string diffSummaryText = string.Empty;
 
 		[ObservableProperty]
-		private string matchReplayPath = string.Empty;
-
-		[ObservableProperty]
-		private ObservableCollection<MatchReplayItem> activeReplays = new();
-
-		[ObservableProperty]
-		private ObservableCollection<MatchReplayItem> archivedReplays = new();
-
-		[ObservableProperty]
-		private MatchReplayItem? selectedActiveReplay;
-
-		[ObservableProperty]
-		private MatchReplayItem? selectedArchivedReplay;
-
-		[ObservableProperty]
 		private ObservableCollection<CacheTargetInfo> cacheTargets = new();
 
 		[ObservableProperty]
@@ -211,16 +192,11 @@ namespace R6Tools.ViewModels
 			IsServerTab = value == 0;
 			IsMultiplierTab = value == 1;
 			IsBackupTab = value == 2;
-			IsReplayTab = value == 3;
-			IsCacheTab = value == 4;
+			IsCacheTab = value == 3;
 
 			UpdateLocalizedTexts();
 
 			if (value == 3)
-			{
-				LoadReplays();
-			}
-			else if (value == 4)
 			{
 				_ = ScanAllCachesAsync();
 			}
@@ -233,8 +209,7 @@ namespace R6Tools.ViewModels
 				0 => _loc.GetString("Str_CtaServer"),
 				1 => _loc.GetString("Str_CtaSens"),
 				2 => _loc.GetString("Str_CtaSync"),
-				3 => _loc.GetString("Str_CtaReplay"),
-				4 => _loc.GetString("Str_CtaCache"),
+				3 => _loc.GetString("Str_CtaCache"),
 				_ => _loc.GetString("Str_CtaServer")
 			};
 
@@ -286,14 +261,11 @@ namespace R6Tools.ViewModels
 			_iniParser = new IniParserService();
 			_processMonitor = new ProcessMonitorService();
 			_pingService = new PingService();
-			_replayService = new ReplayManagerService();
 			_cacheCleanerService = new CacheCleanerService();
 
 			InitializeServers();
 			InitializeCacheTargets();
 			LoadPresets();
-
-			MatchReplayPath = _replayService.DetectMatchReplayPath();
 
 			IsDarkMode = _theme.IsDarkMode;
 			ThemeButtonText = IsDarkMode ? "☀️" : "🌙";
@@ -573,10 +545,6 @@ namespace R6Tools.ViewModels
 			else if (SelectedTabIndex == 2)
 			{
 				await SyncSettingsToSelectedAccountsAsync();
-			}
-			else if (SelectedTabIndex == 3)
-			{
-				BackupSelectedReplay();
 			}
 			else
 			{
@@ -1085,128 +1053,7 @@ namespace R6Tools.ViewModels
 		}
 		#endregion
 
-		#region Phase 5: Replay & Cache Management Commands
-		public void LoadReplays()
-		{
-			ActiveReplays.Clear();
-			ArchivedReplays.Clear();
-
-			if (!string.IsNullOrWhiteSpace(MatchReplayPath) && Directory.Exists(MatchReplayPath))
-			{
-				var actives = _replayService.GetReplays(MatchReplayPath, false);
-				foreach (var r in actives)
-				{
-					ActiveReplays.Add(r);
-				}
-			}
-
-			var archives = _replayService.GetReplays(_replayService.ArchiveDirectory, true);
-			foreach (var r in archives)
-			{
-				ArchivedReplays.Add(r);
-			}
-
-			if (ActiveReplays.Count > 0 && SelectedActiveReplay == null)
-			{
-				SelectedActiveReplay = ActiveReplays.First();
-			}
-
-			if (ArchivedReplays.Count > 0 && SelectedArchivedReplay == null)
-			{
-				SelectedArchivedReplay = ArchivedReplays.First();
-			}
-		}
-
-		[RelayCommand]
-		private void BackupSelectedReplay()
-		{
-			if (SelectedActiveReplay == null)
-			{
-				MessageBox.Show("영구 보관함으로 백업할 인게임 리플레이를 선택하세요.", "안내", MessageBoxButton.OK, MessageBoxImage.Information);
-				return;
-			}
-
-			try
-			{
-				_replayService.BackupReplay(SelectedActiveReplay.FolderPath);
-				LoadReplays();
-				StatusMessage = $"'{SelectedActiveReplay.FolderName}' 리플레이를 영구 보관함에 백업했어요.";
-				MessageBox.Show("리플레이가 영구 보관함에 안전하게 백업되었습니다.\n이제 패치나 12경기 제한으로도 삭제되지 않습니다.", "백업 완료", MessageBoxButton.OK, MessageBoxImage.Information);
-			}
-			catch (Exception ex)
-			{
-				StatusMessage = "리플레이 백업 실패: " + ex.Message;
-				MessageBox.Show($"리플레이 백업 중 오류가 발생했습니다: {ex.Message}", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
-			}
-		}
-
-		[RelayCommand]
-		private void RestoreSelectedReplay()
-		{
-			if (SelectedArchivedReplay == null)
-			{
-				MessageBox.Show("인게임으로 복원할 보관함 리플레이를 선택하세요.", "안내", MessageBoxButton.OK, MessageBoxImage.Information);
-				return;
-			}
-
-			if (string.IsNullOrWhiteSpace(MatchReplayPath) || !Directory.Exists(MatchReplayPath))
-			{
-				MessageBox.Show("게임 MatchReplay 폴더를 찾을 수 없습니다. 경로를 확인하세요.", "안내", MessageBoxButton.OK, MessageBoxImage.Warning);
-				return;
-			}
-
-			try
-			{
-				_replayService.RestoreReplay(SelectedArchivedReplay.FolderPath, MatchReplayPath);
-				LoadReplays();
-				StatusMessage = $"'{SelectedArchivedReplay.FolderName}' 리플레이를 인게임으로 복원했어요.";
-				MessageBox.Show("리플레이가 게임 MatchReplay 폴더로 복원되었습니다.\n게임 내 '시청' 메뉴에서 바로 확인할 수 있습니다.", "복원 완료", MessageBoxButton.OK, MessageBoxImage.Information);
-			}
-			catch (Exception ex)
-			{
-				StatusMessage = "리플레이 복원 실패: " + ex.Message;
-				MessageBox.Show($"리플레이 복원 중 오류가 발생했습니다: {ex.Message}", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
-			}
-		}
-
-		[RelayCommand]
-		private void DeleteSelectedArchivedReplay()
-		{
-			if (SelectedArchivedReplay == null) return;
-
-			var confirm = MessageBox.Show($"'{SelectedArchivedReplay.FolderName}' 보관 리플레이를 완전히 삭제할까요?", "삭제 확인", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-			if (confirm != MessageBoxResult.Yes) return;
-
-			try
-			{
-				_replayService.DeleteReplay(SelectedArchivedReplay.FolderPath);
-				LoadReplays();
-				StatusMessage = "보관 리플레이를 삭제했어요.";
-			}
-			catch (Exception ex)
-			{
-				StatusMessage = "리플레이 삭제 실패: " + ex.Message;
-				MessageBox.Show($"리플레이 삭제 중 오류가 발생했습니다: {ex.Message}", "오류", MessageBoxButton.OK, MessageBoxImage.Error);
-			}
-		}
-
-		[RelayCommand]
-		private void OpenMatchReplayFolder()
-		{
-			if (string.IsNullOrWhiteSpace(MatchReplayPath) || !Directory.Exists(MatchReplayPath))
-			{
-				MessageBox.Show("게임 MatchReplay 폴더가 존재하지 않습니다.", "안내", MessageBoxButton.OK, MessageBoxImage.Warning);
-				return;
-			}
-			_replayService.OpenInExplorer(MatchReplayPath);
-		}
-
-		[RelayCommand]
-		private void OpenArchiveFolder()
-		{
-			_replayService.OpenInExplorer(_replayService.ArchiveDirectory);
-		}
-
+		#region Cache Management Commands
 		[RelayCommand]
 		private async Task ScanAllCachesAsync()
 		{
@@ -1223,7 +1070,7 @@ namespace R6Tools.ViewModels
 				}
 			}
 
-			TotalScannedCacheFormatted = MatchReplayItem.FormatFileSize(totalBytes);
+			TotalScannedCacheFormatted = CacheTargetInfo.FormatFileSize(totalBytes);
 			CleanCacheButtonText = totalBytes > 0
 				? $"선택한 캐시 파일 삭제하고 용량 확보하기 ({TotalScannedCacheFormatted})"
 				: "정리할 캐시 파일이 없습니다 (0 B)";
@@ -1248,7 +1095,7 @@ namespace R6Tools.ViewModels
 			}
 
 			long targetTotalBytes = selected.Sum(c => c.SizeBytes);
-			string targetFormatted = MatchReplayItem.FormatFileSize(targetTotalBytes);
+			string targetFormatted = CacheTargetInfo.FormatFileSize(targetTotalBytes);
 
 			var confirm = MessageBox.Show(
 				$"선택한 {selected.Count}개 캐시 항목(약 {targetFormatted})을 안전하게 비울까요?\n(DirectX 셰이더 및 유비소프트 동기화 캐시가 초기화됩니다.)",

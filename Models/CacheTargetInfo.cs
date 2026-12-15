@@ -29,5 +29,22 @@ namespace R6Tools.Models
 		private bool isExists;
 
 		public string DisplayInfo => $"{Name} · {FormattedSize} (파일 {FileCount:N0}개)";
+
+		public static string FormatFileSize(long bytes)
+		{
+			if (bytes >= 1024 * 1024 * 1024)
+			{
+				return $"{(double)bytes / (1024 * 1024 * 1024):0.0} GB";
+			}
+			if (bytes >= 1024 * 1024)
+			{
+				return $"{(double)bytes / (1024 * 1024):0.0} MB";
+			}
+			if (bytes >= 1024)
+			{
+				return $"{(double)bytes / 1024:0.0} KB";
+			}
+			return $"{bytes} B";
+		}
 	}
 }

@@ -12,7 +12,7 @@ namespace R6Tools.Services
 		public long CleanedBytes { get; set; }
 		public int DeletedFilesCount { get; set; }
 		public int SkippedFilesCount { get; set; }
-		public string FormattedCleanedSize => MatchReplayItem.FormatFileSize(CleanedBytes);
+		public string FormattedCleanedSize => CacheTargetInfo.FormatFileSize(CleanedBytes);
 	}
 
 	public class CacheCleanerService
@@ -83,7 +83,7 @@ namespace R6Tools.Services
 
 				target.SizeBytes = totalBytes;
 				target.FileCount = fileCount;
-				target.FormattedSize = MatchReplayItem.FormatFileSize(totalBytes);
+				target.FormattedSize = CacheTargetInfo.FormatFileSize(totalBytes);
 			});
 		}
 
